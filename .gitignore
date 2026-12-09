@@ -1,0 +1,6 @@
+node_modules/
+dist/
+vk_assets/
+.vercel/
+*.local
+.DS_Store

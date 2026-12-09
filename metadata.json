@@ -1,0 +1,6 @@
+{
+  "name": "Chill Tower: Lo-Fi Прыжки",
+  "description": "Подробный концепт, Game Design Document (GDD) и интерактивный 2D Lo-Fi вертикальный платформер с расслабляющей атмосферой, аудио-синтезом калимбы, динамической сменой времени суток и ритм-комбо.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

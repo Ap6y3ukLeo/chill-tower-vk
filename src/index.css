@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  --ink-dark: #151828;
+  --surface-card: #242942;
+  --surface-deep: #1b1f33;
+  --accent-gold: #ffbe2e;
+  --accent-gold-shade: #c77d0b;
+  --accent-coral: #ff7e6b;
+  --accent-coral-shade: #bf4436;
+  --accent-mint: #34d399;
+  --accent-mint-shade: #0d8a5f;
+  --accent-sky: #38bdf8;
+  --accent-sky-shade: #0f76a8;
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+}
+
+.hud-text-stroke {
+  text-shadow:
+    0 2px 0 #151828,
+    2px 0 0 #151828,
+    -2px 0 0 #151828,
+    0 -2px 0 #151828,
+    2px 2px 0 #151828,
+    -2px 2px 0 #151828,
+    0 4px 0 rgba(10, 12, 24, 0.55);
+}
+
+.panel-tactile {
+  background-color: #242942;
+  border: 3px solid #151828;
+  box-shadow: 0 7px 0 #151828, 0 14px 28px rgba(8, 10, 20, 0.5);
+}
+
+.card-tactile {
+  background-color: #1c2036;
+  border: 2.5px solid #121524;
+  box-shadow: 0 4px 0 #121524;
+}
+
+.btn-tactile {
+  border: 2.5px solid #151828;
+  box-shadow: 0 4px 0 #151828;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 1px 0 #151828;
+}
+
+.btn-tactile-lg {
+  border: 3px solid #151828;
+  box-shadow: 0 5px 0 #151828;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+
+.btn-tactile-lg:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-tactile-lg:active:not(:disabled) {
+  transform: translateY(4px) scale(0.985);
+  box-shadow: 0 1px 0 #151828;
+}
+
+@keyframes noteHudPulse {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.26);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-note-pulse {
+  animation: noteHudPulse 260ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes modalPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.93) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPopIn 180ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
