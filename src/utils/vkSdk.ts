@@ -448,9 +448,8 @@ class VkSDKService {
     }
   }
 
-  // Leaderboard entries (shows real VK player name + photo alongside community rivals)
+  // Real players only leaderboard (no bots / no mock entries)
   public async getLeaderboardEntries(
-    period: 'all' | 'weekly' | 'daily',
     userScore: number
   ): Promise<
     Array<{
@@ -458,66 +457,22 @@ class VkSDKService {
       name: string;
       score: number;
       isUser?: boolean;
-      avatar?: string;
       avatarUrl?: string;
     }>
   > {
-    interface MockEntry {
-      name: string;
-      score: number;
-      avatar: string;
-      avatarUrl?: string;
-      isUser?: boolean;
+    if (userScore <= 0) {
+      return [];
     }
 
-    const allTimeMocks: MockEntry[] = [
-      { name: 'MochiCat_LoFi', score: 14850, avatar: '' },
-      { name: 'ChillVibes99', score: 12400, avatar: '' },
-      { name: 'ZenPanda', score: 9800, avatar: '' },
-      { name: 'FoxTail_Hero', score: 8550, avatar: '' },
-      { name: 'EarlGreyGhost', score: 7200, avatar: '' },
-      { name: 'LoFi_Chibi', score: 6100, avatar: '' },
-      { name: 'NightOwl_Beats', score: 4950, avatar: '' },
+    return [
+      {
+        rank: 1,
+        name: this.getPlayerName(),
+        score: userScore,
+        avatarUrl: this.getPlayerAvatar(),
+        isUser: true,
+      },
     ];
-
-    const weeklyMocks: MockEntry[] = [
-      { name: 'LoFi_Chibi', score: 8900, avatar: '' },
-      { name: 'ZenPanda', score: 7650, avatar: '' },
-      { name: 'FoxTail_Hero', score: 6800, avatar: '' },
-      { name: 'MochiCat_LoFi', score: 5400, avatar: '' },
-      { name: 'EarlGreyGhost', score: 4100, avatar: '' },
-      { name: 'ChillVibes99', score: 3200, avatar: '' },
-    ];
-
-    const dailyMocks: MockEntry[] = [
-      { name: 'FoxTail_Hero', score: 4200, avatar: '' },
-      { name: 'EarlGreyGhost', score: 3850, avatar: '' },
-      { name: 'MochiCat_LoFi', score: 2900, avatar: '' },
-      { name: 'NightOwl_Beats', score: 2100, avatar: '' },
-      { name: 'LoFi_Chibi', score: 1800, avatar: '' },
-    ];
-
-    const chosen =
-      period === 'all' ? allTimeMocks : period === 'weekly' ? weeklyMocks : dailyMocks;
-
-    const userEntry: MockEntry = {
-      name: this.getPlayerName(),
-      score: userScore,
-      avatar: '⭐',
-      avatarUrl: this.getPlayerAvatar(),
-      isUser: true,
-    };
-
-    const combined = [...chosen, userEntry].sort((a, b) => b.score - a.score);
-
-    return combined.slice(0, 10).map((item, idx) => ({
-      rank: idx + 1,
-      name: item.name,
-      score: item.score,
-      avatar: item.avatar,
-      avatarUrl: item.avatarUrl,
-      isUser: item.isUser,
-    }));
   }
 }
 
