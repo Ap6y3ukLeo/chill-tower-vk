@@ -14,6 +14,7 @@ import { LeaderboardModal } from './components/LeaderboardModal';
 import { LevelSelectModal } from './components/LevelSelectModal';
 import { PauseMenuModal } from './components/PauseMenuModal';
 import { DailyQuestsModal } from './components/DailyQuestsModal';
+import { HowToPlayModal } from './components/HowToPlayModal';
 import { DevAdminModal, DevActionPayload, DevActionType } from './components/DevAdminModal';
 import { audioEngine } from './audio/lofiAudio';
 import { vkSdk } from './utils/vkSdk';
@@ -37,7 +38,10 @@ export default function App() {
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isLevelSelectOpen, setIsLevelSelectOpen] = useState(false);
   const [isDailyOpen, setIsDailyOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isDevOpen, setIsDevOpen] = useState(false);
+  const [tutorialCompleted, setTutorialCompleted] = useState(false);
+  const [seenHints, setSeenHints] = useState<string[]>([]);
   const [godMode, setGodMode] = useState(false);
   const [devAction, setDevAction] = useState<DevActionPayload | null>(null);
 
@@ -119,6 +123,12 @@ export default function App() {
         if (Array.isArray(data.claimedMilestones)) {
           setClaimedMilestones(data.claimedMilestones);
         }
+        if (typeof data.tutorialCompleted === 'boolean') {
+          setTutorialCompleted(data.tutorialCompleted);
+        }
+        if (Array.isArray(data.seenHints)) {
+          setSeenHints(data.seenHints);
+        }
       }
     };
 
@@ -178,6 +188,8 @@ export default function App() {
         dailyQuests,
         vkSocialRewards,
         claimedMilestones,
+        tutorialCompleted,
+        seenHints,
       });
     }, 1200);
 
@@ -193,6 +205,8 @@ export default function App() {
     dailyQuests,
     vkSocialRewards,
     claimedMilestones,
+    tutorialCompleted,
+    seenHints,
   ]);
 
   const handleToggleAudio = async () => {
@@ -403,6 +417,23 @@ export default function App() {
     });
   };
 
+  const handleCompleteTutorial = useCallback(() => {
+    setTutorialCompleted(true);
+  }, []);
+
+  const handleMarkHintSeen = useCallback((hintKey: string) => {
+    setSeenHints((prev) => (prev.includes(hintKey) ? prev : [...prev, hintKey]));
+  }, []);
+
+  const handleReplayTutorial = useCallback(() => {
+    setTutorialCompleted(false);
+    setSeenHints([]);
+    setPlayMode('endless');
+    setIsMenuOpen(false);
+    setIsHelpOpen(false);
+    setRestartTrigger((prev) => prev + 1);
+  }, []);
+
   const handleTriggerDevAction = (type: DevActionType, value?: number) => {
     if (type === 'toggle_godmode') {
       setGodMode((prev) => !prev);
@@ -447,6 +478,7 @@ export default function App() {
       <div className="w-full h-full bg-[#232538] overflow-hidden relative flex flex-col">
         <GameCanvas
           selectedCharacter={selectedCharacter}
+          unlockedCharacters={unlockedCharacters}
           notesCollected={notesCount}
           onCollectNotes={handleCollectNotes}
           onUpdateScore={handleUpdateScore}
@@ -457,9 +489,14 @@ export default function App() {
           onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
           onOpenShop={() => setIsShopOpen(true)}
           onOpenDaily={() => setIsDailyOpen(true)}
+          onOpenHelp={() => setIsHelpOpen(true)}
           onOpenDev={() => { if (IS_DEV) setIsDevOpen(true); }}
           godMode={IS_DEV ? godMode : false}
           devAction={devAction}
+          tutorialCompleted={tutorialCompleted}
+          onCompleteTutorial={handleCompleteTutorial}
+          seenHints={seenHints}
+          onMarkHintSeen={handleMarkHintSeen}
           unclaimedRewardsCount={unclaimedRewardsCount}
           vkProfile={vkProfile}
           onToggleFullscreen={handleToggleFullscreen}
@@ -471,7 +508,13 @@ export default function App() {
           onLevelComplete={handleLevelComplete}
           onOpenLevelSelect={() => setIsLevelSelectOpen(true)}
           isMenuOpen={
-            isMenuOpen || isShopOpen || isLeaderboardOpen || isLevelSelectOpen || isDailyOpen || isDevOpen
+            isMenuOpen ||
+            isShopOpen ||
+            isLeaderboardOpen ||
+            isLevelSelectOpen ||
+            isDailyOpen ||
+            isHelpOpen ||
+            isDevOpen
           }
           restartTrigger={restartTrigger}
           returnToStartTrigger={returnToStartTrigger}
@@ -499,6 +542,7 @@ export default function App() {
           onOpenShop={() => setIsShopOpen(true)}
           onOpenLevelSelect={() => setIsLevelSelectOpen(true)}
           onOpenDaily={() => setIsDailyOpen(true)}
+          onOpenHelp={() => setIsHelpOpen(true)}
           onOpenDev={() => setIsDevOpen(true)}
           unclaimedRewardsCount={unclaimedRewardsCount}
           onToggleFullscreen={handleToggleFullscreen}
@@ -554,6 +598,13 @@ export default function App() {
         onClaimMilestone={handleClaimMilestone}
         onSocialReward={handleSocialReward}
       />
+      {/* HOW TO PLAY / MECHANICS VISUAL GUIDE */}
+      <HowToPlayModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        onReplayTutorial={handleReplayTutorial}
+      />
+
       {/* DEV / ADMIN CHEAT MODAL (dev mode only) */}
       {IS_DEV && (
         <DevAdminModal

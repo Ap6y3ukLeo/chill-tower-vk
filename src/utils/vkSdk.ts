@@ -22,6 +22,8 @@ export interface VkSaveData {
   dailyQuests?: DailyQuestsState;
   vkSocialRewards?: VkSocialRewardsState;
   claimedMilestones?: number[];
+  tutorialCompleted?: boolean;
+  seenHints?: string[];
 }
 
 type LangListener = (lang: Language) => void;

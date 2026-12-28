@@ -37,11 +37,13 @@ import {
   Layers,
   Gift,
   Share2,
+  HelpCircle,
 } from 'lucide-react';
 import { vkSdk } from '../utils/vkSdk';
 import { useLanguage } from '../utils/useLanguage';
 import { translations } from '../utils/translations';
 import { getLevelDef, LEVELS } from '../utils/levelsData';
+import { getNextLockedSkin } from '../utils/skinsData';
 import { drawCharacterModel } from '../utils/characterRenderer';
 import {
   drawParallaxAtmosphere,
@@ -72,6 +74,7 @@ import {
 
 interface GameCanvasProps {
   selectedCharacter: CharacterId;
+  unlockedCharacters: CharacterId[];
   notesCollected: number;
   onCollectNotes: (amount: number) => void;
   onUpdateScore: (score: number, height: number) => void;
@@ -82,9 +85,14 @@ interface GameCanvasProps {
   onOpenLeaderboard: () => void;
   onOpenShop: () => void;
   onOpenDaily: () => void;
+  onOpenHelp: () => void;
   onOpenDev: () => void;
   godMode: boolean;
   devAction: DevActionPayload | null;
+  tutorialCompleted: boolean;
+  onCompleteTutorial: () => void;
+  seenHints: string[];
+  onMarkHintSeen: (hintKey: string) => void;
   unclaimedRewardsCount: number;
   vkProfile: VkUserProfile | null;
   onToggleFullscreen: () => void;
@@ -494,6 +502,7 @@ function getRandomItemForHeight(heightMeters: number): ItemType | undefined {
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   selectedCharacter,
+  unlockedCharacters,
   notesCollected,
   onCollectNotes,
   onUpdateScore,
@@ -504,9 +513,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onOpenLeaderboard,
   onOpenShop,
   onOpenDaily,
+  onOpenHelp,
   onOpenDev,
   godMode,
   devAction,
+  tutorialCompleted,
+  onCompleteTutorial,
+  seenHints,
+  onMarkHintSeen,
   unclaimedRewardsCount,
   vkProfile,
   onToggleFullscreen,
@@ -531,11 +545,40 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const selectedLevelIdRef = useRef(selectedLevelId);
   const levelProgressRef = useRef(levelProgress);
   const godModeRef = useRef(godMode);
+  const tutorialCompletedRef = useRef(tutorialCompleted);
+  const seenHintsRef = useRef<Set<string>>(new Set(seenHints));
   const logoClickRef = useRef({ count: 0, last: 0 });
 
   useEffect(() => {
     godModeRef.current = godMode;
   }, [godMode]);
+
+  useEffect(() => {
+    tutorialCompletedRef.current = tutorialCompleted;
+  }, [tutorialCompleted]);
+
+  useEffect(() => {
+    seenHintsRef.current = new Set(seenHints);
+  }, [seenHints]);
+
+  // Interactive 4-step tutorial & Just-in-Time contextual hints
+  const [tutorialStep, setTutorialStep] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const tutorialStepRef = useRef<0 | 1 | 2 | 3 | 4>(0);
+  const [activeHint, setActiveHint] = useState<{ title: string; text: string; accent: string } | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
+
+  const showHintBanner = useCallback((title: string, text: string, accent = '#FFBE2E', durationMs = 4000) => {
+    setActiveHint({ title, text, accent });
+    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setActiveHint(null);
+    }, durationMs);
+  }, []);
+
+  const updateTutorialStep = useCallback((step: 0 | 1 | 2 | 3 | 4) => {
+    tutorialStepRef.current = step;
+    setTutorialStep(step);
+  }, []);
 
   useEffect(() => {
     playModeRef.current = playMode;
@@ -918,12 +961,75 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         opacity: 1,
       });
     } else {
-      // Endless mode generation
+      // Endless mode generation (with guided onboarding staircase for new players + gentle start)
+      const isTutorialRun = !tutorialCompletedRef.current;
       const platformTypes: PlatformType[] = getPlatformTypesForHeight(0);
-      for (let i = 0; i < 32; i++) {
-        const pWidth = 100 + Math.random() * 45;
+
+      if (isTutorialRun) {
+        // Guaranteed comfortable tutorial platforms right above base:
+        // 1. Safe wide vinyl slightly right
+        platforms.push({
+          id: 'plat-tut-1',
+          x: Math.min(width - 155, width * 0.52),
+          y: curY,
+          width: 135,
+          height: 22,
+          type: 'normal_vinyl',
+          vx: 0,
+          touched: false,
+          opacity: 1,
+        });
+        curY -= 66;
+        // 2. Book platform with a glowing note directly ahead
+        platforms.push({
+          id: 'plat-tut-2',
+          x: Math.max(20, width * 0.25),
+          y: curY,
+          width: 135,
+          height: 22,
+          type: 'normal_book',
+          vx: 0,
+          touched: false,
+          opacity: 1,
+          item: 'note',
+          bookColor: '#38BDF8',
+        });
+        curY -= 68;
+        // 3. Another safe vinyl with silver +5 note
+        platforms.push({
+          id: 'plat-tut-3',
+          x: Math.max(20, width / 2 - 65),
+          y: curY,
+          width: 135,
+          height: 22,
+          type: 'normal_vinyl',
+          vx: 0,
+          touched: false,
+          opacity: 1,
+          item: 'note_silver',
+        });
+        curY -= 68;
+        // 4. Prominent bouncy pink pillow to teach super-jumps
+        platforms.push({
+          id: 'plat-tut-4',
+          x: Math.max(20, width / 2 - 68),
+          y: curY,
+          width: 136,
+          height: 22,
+          type: 'bouncy_pillow',
+          vx: 0,
+          touched: false,
+          opacity: 1,
+          pillowColor: '#F472B6',
+        });
+        curY -= 72;
+      }
+
+      for (let i = 0; i < 30; i++) {
+        // Gentle early platforms: wider and closer together for smooth first 150m
+        const pWidth = 108 + Math.random() * 40;
         const px = Math.random() * (width - pWidth - 40) + 20;
-        const type = platformTypes[Math.floor(Math.random() * platformTypes.length)];
+        const type = i < 4 ? 'normal_vinyl' : platformTypes[Math.floor(Math.random() * platformTypes.length)];
         
         platforms.push({
           id: `plat-${i}`,
@@ -940,7 +1046,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           pillowColor: ['#f472b6', '#a7f3d0', '#bae6fd', '#fde68a'][Math.floor(Math.random() * 4)],
         });
 
-        curY -= 65 + Math.random() * 30;
+        curY -= 58 + Math.random() * 24;
       }
     }
 
@@ -1019,7 +1125,23 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       starsEarned: 0,
       levelFailReason: '',
     });
-  }, []);
+    // Start Interactive Tutorial on first run in Endless Mode, or show Level Tip in Level Mode
+    if (isLevel) {
+      updateTutorialStep(0);
+      const isRu = langRef.current === 'ru';
+      showHintBanner(
+        isRu ? `Уровень ${lvlId}: ${lvlDef.nameRu}` : `Level ${lvlId}: ${lvlDef.nameEn}`,
+        isRu ? lvlDef.tipRu : lvlDef.tipEn,
+        '#34D399',
+        4500
+      );
+    } else if (!tutorialCompletedRef.current) {
+      setActiveHint(null);
+      updateTutorialStep(1);
+    } else {
+      updateTutorialStep(0);
+    }
+  }, [showHintBanner, updateTutorialStep]);
 
   // Keyboard handlers
   useEffect(() => {
@@ -1149,6 +1271,108 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         if (state.rightPressed) player.vx += accel;
         player.vx *= friction;
         player.x += player.vx;
+
+        // --- INTERACTIVE 4-STEP TUTORIAL PROGRESSION ---
+        if (tutorialStepRef.current === 1 && (state.leftPressed || state.rightPressed || Math.abs(player.vx) > 2.2)) {
+          updateTutorialStep(2);
+        } else if (tutorialStepRef.current === 2 && (state.notesThisRun > 0 || state.height >= 24)) {
+          updateTutorialStep(3);
+        } else if (tutorialStepRef.current === 3 && state.height >= 60) {
+          updateTutorialStep(4);
+          onCompleteTutorial();
+          setTimeout(() => {
+            if (tutorialStepRef.current === 4) updateTutorialStep(0);
+          }, 4200);
+        }
+
+        // --- JUST-IN-TIME CONTEXTUAL HINTS ON FIRST ENCOUNTER ---
+        if (tutorialStepRef.current === 0 && !state.isLevelMode) {
+          const isRu = langRef.current === 'ru';
+          const hintDefs: Record<string, { titleRu: string; titleEn: string; textRu: string; textEn: string; accent: string }> = {
+            moving_plant: {
+              titleRu: 'Движущееся кашпо',
+              titleEn: 'Moving Planter',
+              textRu: 'Платформа ездит влево-вправо — лови момент!',
+              textEn: 'Platform slides side to side — time your jump!',
+              accent: '#34D399',
+            },
+            cloud_tea: {
+              titleRu: 'Чайное облако',
+              titleEn: 'Tea Cloud',
+              textRu: 'Тает после 1 прыжка и скоро восстанавливается.',
+              textEn: 'Vanishes after 1 bounce, then regenerates.',
+              accent: '#F472B6',
+            },
+            crumbling_wood: {
+              titleRu: 'Хрупкая доска',
+              titleEn: 'Crumbling Plank',
+              textRu: 'Ломается сразу после касания — не задерживайся!',
+              textEn: 'Breaks right after landing — keep moving!',
+              accent: '#FB923C',
+            },
+            spikes_cactus: {
+              titleRu: 'Кактус-шипы',
+              titleEn: 'Cactus Spikes',
+              textRu: 'Приземляйся в светлый центр — избегай шипов!',
+              textEn: 'Land in the bright center — avoid the spikes!',
+              accent: '#FF7E6B',
+            },
+            rhythm_ghost: {
+              titleRu: 'Ритм-кристалл',
+              titleEn: 'Rhythm Crystal',
+              textRu: 'Пульсирует в такт — прыгай, когда он яркий!',
+              textEn: 'Pulses with the beat — jump while solid!',
+              accent: '#C084FC',
+            },
+            storm_cloud: {
+              titleRu: 'Грозовая туча',
+              titleEn: 'Storm Cloud',
+              textRu: 'Огибай грозу или защитись Энерго-щитом!',
+              textEn: 'Dodge the storm or block it with Energy Shield!',
+              accent: '#FFBE2E',
+            },
+            rain: {
+              titleRu: 'Дождевое облако',
+              titleEn: 'Rain Cloud',
+              textRu: 'Дождь делает скольжение быстрее — лови инерцию!',
+              textEn: 'Rain boosts horizontal slide — control momentum!',
+              accent: '#38BDF8',
+            },
+          };
+
+          for (const pl of state.platforms) {
+            if (pl.y > state.cameraY + 60 && pl.y < state.cameraY + height - 80) {
+              const def = hintDefs[pl.type];
+              if (def && !seenHintsRef.current.has(pl.type)) {
+                seenHintsRef.current.add(pl.type);
+                onMarkHintSeen(pl.type);
+                showHintBanner(
+                  isRu ? def.titleRu : def.titleEn,
+                  isRu ? def.textRu : def.textEn,
+                  def.accent,
+                  3800
+                );
+                break;
+              }
+            }
+          }
+          for (const hz of state.hazards) {
+            if (hz.y > state.cameraY + 40 && hz.y < state.cameraY + height - 60) {
+              const def = hintDefs[hz.type];
+              if (def && !seenHintsRef.current.has(hz.type)) {
+                seenHintsRef.current.add(hz.type);
+                onMarkHintSeen(hz.type);
+                showHintBanner(
+                  isRu ? def.titleRu : def.titleEn,
+                  isRu ? def.textRu : def.textEn,
+                  def.accent,
+                  3800
+                );
+                break;
+              }
+            }
+          }
+        }
 
         // Rain slick trail particles
         if (state.rainEffectTime > 0 && Math.random() < 0.4) {
@@ -1942,6 +2166,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               if (p.type === 'bouncy_pillow') {
                 state.screenShake = Math.max(state.screenShake, 4.5);
                 state.shockwaves.push({ x: player.x + player.width / 2, y: p.y + 4, r: 8, maxR: 68, alpha: 0.9, color: '#FFCAD4' });
+                if (tutorialStepRef.current === 3) {
+                  updateTutorialStep(4);
+                  onCompleteTutorial();
+                  setTimeout(() => {
+                    if (tutorialStepRef.current === 4) updateTutorialStep(0);
+                  }, 4200);
+                }
               } else if (isPerfectRhythm) {
                 state.shockwaves.push({ x: player.x + player.width / 2, y: p.y + 4, r: 6, maxR: 48, alpha: 0.75, color: '#FFBE2E' });
               }
@@ -1977,11 +2208,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           });
         }
 
-        // Fall below bottom screen check (Low-stress Fall Protection in Endless, Fail in Level Mode)
+        // Fall below bottom screen check (Tutorial safety net + God Mode + Fall Saves)
         if (player.y > state.cameraY + height + 50) {
-          if (godModeRef.current) {
+          if (godModeRef.current || tutorialStepRef.current === 1 || tutorialStepRef.current === 2 || tutorialStepRef.current === 3) {
             player.y = state.cameraY + height - 70;
-            player.vy = -17.5;
+            player.vy = -16.5;
           } else if (state.isLevelMode) {
             // Level Mode: Immediately fail on falling without rescue cloud
             state.isPlaying = false;
@@ -2539,6 +2770,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             {isAudioPlaying ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
 
+          {/* How to Play Guide Button (shown on start screen) */}
+          {!uiState.hasStarted && (
+            <button
+              onClick={onOpenHelp}
+              className="btn-tactile w-10 h-10 bg-[#38BDF8] text-[#151828] rounded-2xl flex items-center justify-center cursor-pointer"
+              title={lang === 'ru' ? 'Как играть' : 'How to Play'}
+            >
+              <HelpCircle className="w-5 h-5" />
+            </button>
+          )}
+
           {/* Tactile Pause Button (shown during active run) */}
           {uiState.hasStarted && (
             <button
@@ -2658,6 +2900,76 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
       )}
 
+      {/* INTERACTIVE 4-STEP TUTORIAL BANNER (DURING FIRST RUN) */}
+      {uiState.hasStarted && !uiState.isGameOver && !uiState.isLevelCleared && !uiState.isLevelFailed && tutorialStep > 0 && (
+        <div className="absolute bottom-16 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-sm z-30 pointer-events-auto">
+          <div className="panel-tactile animate-modal-pop rounded-2xl px-3.5 py-2.5 bg-[#1C2036] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#34D399] text-[#151828] text-[10px] font-black uppercase">
+                  {lang === 'ru' ? `Шаг ${tutorialStep}/4` : `Step ${tutorialStep}/4`}
+                </span>
+                <span className="font-display font-bold text-xs text-[#FFBE2E]">
+                  {tutorialStep === 1
+                    ? lang === 'ru' ? 'Управление' : 'Controls'
+                    : tutorialStep === 2
+                    ? lang === 'ru' ? 'Собирай ноты' : 'Collect Notes'
+                    : tutorialStep === 3
+                    ? lang === 'ru' ? 'Подушка-батут' : 'Bouncy Pillow'
+                    : lang === 'ru' ? 'Полезно знать!' : 'Pro Tip!'}
+                </span>
+              </div>
+              <div className="text-xs font-extrabold text-[#FFFDF5] leading-snug">
+                {tutorialStep === 1
+                  ? lang === 'ru'
+                    ? 'Двигайся влево/вправо: клавиши A/D, стрелки или свайп.'
+                    : 'Move left/right with A/D, arrow keys, or swipe.'
+                  : tutorialStep === 2
+                  ? lang === 'ru'
+                    ? 'Подбери золотую ноту — за них открываются новые скины!'
+                    : 'Grab a golden note to unlock new character skins!'
+                  : tutorialStep === 3
+                  ? lang === 'ru'
+                    ? 'Прыгни на розовую подушку — она подбросит высоко вверх!'
+                    : 'Bounce on the pink pillow for a super high leap!'
+                  : lang === 'ru'
+                  ? 'Края экрана сквозные, а 3 облачка спасут от падения. Удачи!'
+                  : 'Screen edges wrap around, and 3 clouds save falls. Good luck!'}
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                updateTutorialStep(0);
+                onCompleteTutorial();
+              }}
+              className="btn-tactile px-2.5 py-1.5 rounded-xl bg-[#2E3554] text-[#CBD5E1] text-[10px] font-black cursor-pointer shrink-0 uppercase"
+            >
+              {lang === 'ru' ? 'Ок' : 'Skip'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* JUST-IN-TIME CONTEXTUAL HINT / LEVEL TIP BANNER */}
+      {uiState.hasStarted && !uiState.isGameOver && !uiState.isLevelCleared && !uiState.isLevelFailed && activeHint && tutorialStep === 0 && (
+        <div className="absolute bottom-16 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-sm z-30 pointer-events-none">
+          <div className="panel-tactile animate-modal-pop rounded-2xl px-3.5 py-2.5 bg-[#1C2036] flex items-center gap-3">
+            <div
+              className="w-2.5 self-stretch rounded-full shrink-0"
+              style={{ backgroundColor: activeHint.accent }}
+            />
+            <div className="min-w-0">
+              <div className="font-display font-bold text-xs" style={{ color: activeHint.accent }}>
+                {activeHint.title}
+              </div>
+              <div className="text-xs font-extrabold text-[#FFFDF5] leading-snug">
+                {activeHint.text}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* START SCREEN OVERLAY */}
       {!uiState.hasStarted && (
         <div className="absolute inset-0 bg-[#151624]/85  flex flex-col items-center justify-center text-center p-4 pb-16 sm:p-6 sm:pb-16 text-[#F5F5F0] z-30 select-none overflow-y-auto">
@@ -2759,7 +3071,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                   {lang === 'ru' ? '12 Уровней' : '12 Levels'}
                 </div>
                 <div className="text-[10px] text-[#8D99AE] mt-0.5 leading-tight">
-                  {lang === 'ru' ? 'Испытания & ⭐⭐⭐' : 'Challenges & ⭐⭐⭐'}
+                  {lang === 'ru' ? 'Испытания и 3 звезды' : 'Challenges & 3 stars'}
                 </div>
               </div>
             </button>
@@ -3075,7 +3387,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               {t.reachedHeight} <span className="text-[#FFBE2E] font-black text-sm">{uiState.height} {t.meters}</span>
             </p>
 
-            <div className="card-tactile rounded-2xl p-3.5 w-full mb-4 text-left text-xs space-y-2">
+            <div className="card-tactile rounded-2xl p-3.5 w-full mb-3 text-left text-xs space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-[#94A3B8] font-bold">{t.finalScoreLabel}:</span>
                 <span className="font-display font-bold text-sm text-[#FFFDF5]">{uiState.score}</span>
@@ -3087,6 +3399,45 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 </span>
               </div>
             </div>
+
+            {/* NEXT SKIN PROGRESS MOTIVATOR */}
+            {(() => {
+              const nextSkin = getNextLockedSkin(unlockedCharacters);
+              if (!nextSkin) return null;
+              const remaining = Math.max(0, nextSkin.price - notesCollected);
+              const pct = Math.min(100, Math.round((notesCollected / Math.max(1, nextSkin.price)) * 100));
+              const skinName = t.skins[nextSkin.id]?.name || nextSkin.id;
+              return (
+                <button
+                  onClick={onOpenShop}
+                  className="card-tactile rounded-2xl p-2.5 w-full mb-4 flex items-center gap-2.5 text-left cursor-pointer hover:brightness-105 transition"
+                >
+                  <div
+                    className="w-11 h-11 rounded-xl border-2 border-[#151828] flex items-center justify-center shrink-0 overflow-hidden"
+                    style={{ backgroundColor: `${nextSkin.color}28` }}
+                  >
+                    <CharacterAvatar characterId={nextSkin.id} size={42} animated />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[11px] font-black text-[#FFFDF5] truncate">
+                      {remaining === 0
+                        ? lang === 'ru'
+                          ? `Хватает на «${skinName}»!`
+                          : `Unlock «${skinName}» now!`
+                        : lang === 'ru'
+                        ? `До «${skinName}»: ещё ${remaining} нот`
+                        : `${remaining} notes to «${skinName}»`}
+                    </div>
+                    <div className="w-full h-2 bg-[#121524] rounded-full mt-1.5 overflow-hidden border border-[#151828]">
+                      <div
+                        className={`h-full rounded-full transition-all ${remaining === 0 ? 'bg-[#34D399]' : 'bg-[#FFBE2E]'}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                </button>
+              );
+            })()}
 
             <div className="flex flex-col gap-2.5 w-full">
               {/* REWARDED AD SECOND CHANCE REVIVE */}

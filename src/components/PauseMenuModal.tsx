@@ -13,6 +13,7 @@ import {
   Sliders,
   Gift,
   Wrench,
+  HelpCircle,
 } from 'lucide-react';
 import { PlayMode, LevelRecord } from '../types';
 import { useLanguage } from '../utils/useLanguage';
@@ -40,6 +41,7 @@ interface PauseMenuModalProps {
   onOpenShop: () => void;
   onOpenLevelSelect: () => void;
   onOpenDaily: () => void;
+  onOpenHelp: () => void;
   onOpenDev: () => void;
   unclaimedRewardsCount: number;
   onToggleFullscreen: () => void;
@@ -66,6 +68,7 @@ export const PauseMenuModal: React.FC<PauseMenuModalProps> = ({
   onOpenShop,
   onOpenLevelSelect,
   onOpenDaily,
+  onOpenHelp,
   onOpenDev,
   unclaimedRewardsCount,
   onToggleFullscreen,
@@ -285,6 +288,18 @@ export const PauseMenuModal: React.FC<PauseMenuModalProps> = ({
             title={t.volumeSettings}
           >
             <Sliders className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            id="pause-help-btn"
+            onClick={() => {
+              onClose();
+              onOpenHelp();
+            }}
+            className="btn-tactile p-2 rounded-xl bg-[#38BDF8] text-[#151828] cursor-pointer"
+            title={lang === 'ru' ? 'Как играть' : 'How to Play'}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
           </button>
 
           {import.meta.env.DEV && (
