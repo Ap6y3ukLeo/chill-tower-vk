@@ -236,7 +236,7 @@ export const PauseMenuModal: React.FC<PauseMenuModalProps> = ({
         </div>
 
         {/* QUICK SETTINGS & AUDIO BAR */}
-        <div className="card-tactile rounded-2xl p-2 flex items-center justify-between gap-2">
+        <div className="card-tactile rounded-2xl p-2 flex flex-wrap items-center justify-between gap-1.5">
           <button
             id="pause-audio-toggle"
             onClick={onToggleAudio}

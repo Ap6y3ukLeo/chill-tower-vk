@@ -2622,24 +2622,25 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.restore();
       });
 
-      // Draw Crisp Floating Combat Text Popups (Thick Dark Ink Stroke)
+      // Draw Crisp Floating Combat Text Popups (Clamped inside screen margins)
       state.popups.forEach((pop) => {
         ctx.save();
         ctx.globalAlpha = Math.min(1, (pop.life / pop.maxLife) * 1.4);
         ctx.textAlign = 'center';
-        ctx.font = '900 18px "Fredoka", "Nunito", sans-serif';
+        const clampedX = Math.max(84, Math.min(width - 84, pop.x));
+        ctx.font = '900 17px "Fredoka", "Nunito", sans-serif';
         ctx.lineWidth = 4.5;
         ctx.strokeStyle = '#151828';
         ctx.lineJoin = 'round';
-        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.strokeText(pop.text, clampedX, pop.y);
         ctx.fillStyle = pop.color;
-        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.fillText(pop.text, clampedX, pop.y);
         if (pop.subtext) {
           ctx.font = '800 12px "Nunito", sans-serif';
           ctx.lineWidth = 3.5;
-          ctx.strokeText(pop.subtext, pop.x, pop.y + 16);
+          ctx.strokeText(pop.subtext, clampedX, pop.y + 16);
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillText(pop.subtext, pop.x, pop.y + 16);
+          ctx.fillText(pop.subtext, clampedX, pop.y + 16);
         }
         ctx.restore();
       });
@@ -2721,7 +2722,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       <canvas ref={canvasRef} className="w-full h-full block cursor-pointer" />
 
       {/* CLEAN TACTILE FLAT 2.5D HUD */}
-      <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex items-start justify-between pointer-events-none z-30">
+      <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex items-start justify-between pointer-events-none z-40">
         {/* Top-Left: Bold Stroked Altitude Counter + Rescue Clouds (hidden on start screen) */}
         <div className="flex flex-col items-start gap-1">
           {uiState.hasStarted && (
@@ -2891,10 +2892,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       </div>
 
       {/* RHYTHM COMBO RING BADGE */}
-      {uiState.combo > 1 && (
-        <div className="absolute top-12 sm:top-16 right-2 sm:right-4 pointer-events-none animate-bounce z-20">
-          <div className="bg-amber-400 text-slate-900 font-black px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-lg border border-white text-[10px] sm:text-xs flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-slate-900" />
+      {uiState.combo > 1 && uiState.hasStarted && !uiState.isGameOver && (
+        <div className="absolute top-32 right-3 pointer-events-none z-20">
+          <div className="card-tactile bg-[#FFBE2E] text-[#151828] font-display font-bold px-3 py-1 rounded-xl text-xs flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5" />
             <span>{t.combo} x{uiState.combo}</span>
           </div>
         </div>
