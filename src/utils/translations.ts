@@ -344,12 +344,12 @@ export const translations: Record<Language, AppTranslations> = {
         accessory: 'Желтые наушники',
       },
       bunny: {
-        name: 'Зайчик в Пижаме',
+        name: 'Кролик в Худи',
         desc: 'Пушистый заяц в ночной пижаме с рисунком полумесяца.',
         accessory: 'Звездная пижама',
       },
       penguin: {
-        name: 'Пингвинчик в Шарфике',
+        name: 'Пингвин-Диджей',
         desc: 'Крошечный антарктический пингвин в красном шарфе.',
         accessory: 'Красный шарфик',
       },
@@ -369,7 +369,7 @@ export const translations: Record<Language, AppTranslations> = {
         accessory: 'Звёздные крылышки',
       },
       capybara: {
-        name: 'Капибара с Лимончиком',
+        name: 'Капибара с Мандарином',
         desc: 'Легендарная спокойная капибара с цитрусом на голове.',
         accessory: 'Лимончик & Дзен',
       },
@@ -559,12 +559,12 @@ export const translations: Record<Language, AppTranslations> = {
         accessory: 'Yellow Headphones',
       },
       bunny: {
-        name: 'Pajama Bunny',
+        name: 'Hoodie Bunny',
         desc: 'Fluffy bunny wearing cozy pajamas with crescent moon patterns.',
         accessory: 'Starlight Pajamas',
       },
       penguin: {
-        name: 'Scarf Penguin',
+        name: 'DJ Penguin',
         desc: 'Tiny Antarctic penguin with an iconic warm red woolen scarf.',
         accessory: 'Red Woolen Scarf',
       },

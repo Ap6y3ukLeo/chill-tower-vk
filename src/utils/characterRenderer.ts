@@ -1,341 +1,783 @@
 import { CharacterId } from '../types';
 
-// All 12 hand-crafted Lo-Fi character models extracted for shared Canvas + UI Avatar rendering
+// Unified Flat 2.5D / Tactile Vector renderer for all 12 Chill Tower characters.
+// Crisp #151828 contours, warm studio highlights, iconic accessories & lively vy/time secondary motion.
 
+const INK = '#151828';
+
+// 1. LO-FI MASCOT CAT — Cream cat in coral knit sweater, navy-gold studio headphones, twitching ears & striped tail
 function drawCuteCat(ctx: CanvasRenderingContext2D, vy: number) {
-  const isJumping = vy < 0;
+  const earTilt = Math.max(-0.18, Math.min(0.22, vy * 0.02));
+  const tailSwing = Math.sin(Date.now() * 0.007) * 0.22 + Math.max(-0.25, Math.min(0.25, vy * 0.02));
 
-  // Jump wind sparkles under feet when jumping
-  if (isJumping) {
-    ctx.fillStyle = '#ffb7c5';
-    ctx.beginPath();
-    ctx.arc(-8, 28 + Math.sin(Date.now() / 60) * 3, 3, 0, Math.PI * 2);
-    ctx.arc(8, 28 - Math.sin(Date.now() / 60) * 3, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('', -12, 34);
-    ctx.fillText('', 4, 34);
-  }
-
-  // Tail (curled fluffy tail at back with stripe) - rotates faster during jump!
+  // Swinging striped tail behind
   ctx.save();
-  ctx.translate(-16, 8);
-  const tailAngle = Math.sin(Date.now() / (isJumping ? 80 : 180)) * (isJumping ? 0.45 : 0.25) + (isJumping ? -0.3 : 0.2);
-  ctx.rotate(tailAngle);
-  ctx.fillStyle = '#FB923C';
+  ctx.translate(-12, 12);
+  ctx.rotate(-0.35 + tailSwing);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 7.5;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.ellipse(-8, -10, 8, 18, -0.4, 0, Math.PI * 2);
-  ctx.fill();
-  // Tail tip stripe
-  ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath();
-  ctx.arc(-12, -22, 5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Cozy Sweater Body
-  ctx.fillStyle = '#FF95A8'; // cozy pastel sweater
-  ctx.beginPath();
-  ctx.roundRect(-17, -5, 34, 28, 12);
-  ctx.fill();
-
-  // Sweater collar / knit lines
-  ctx.fillStyle = '#FFF0F3';
-  ctx.beginPath();
-  ctx.roundRect(-13, -7, 26, 6, 3);
-  ctx.fill();
-  ctx.strokeStyle = '#FF758F';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(-9, 5); ctx.lineTo(-9, 18);
-  ctx.moveTo(0, 5); ctx.lineTo(0, 18);
-  ctx.moveTo(9, 5); ctx.lineTo(9, 18);
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-11, 2, -13, -8);
   ctx.stroke();
-
-  // Paws - extend downwards on jump!
-  const pawY = isJumping ? 23 : 20;
-  ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath();
-  ctx.arc(-11, pawY, 5, 0, Math.PI * 2);
-  ctx.arc(11, pawY, 5, 0, Math.PI * 2);
-  ctx.fill();
-  // Pink paw pads
-  ctx.fillStyle = '#FFB7C5';
-  ctx.beginPath();
-  ctx.arc(-11, pawY + 1, 2.5, 0, Math.PI * 2);
-  ctx.arc(11, pawY + 1, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Head
-  ctx.fillStyle = '#FB923C'; // Orange Mochi Fur
-  ctx.beginPath();
-  ctx.arc(0, -18, 18, 0, Math.PI * 2);
-  ctx.fill();
-
-  // White Muzzle / Cheeks
-  ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath();
-  ctx.ellipse(0, -13, 10, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Outer ears - perk up high on jump
-  const earOffset = isJumping ? -3 : 0;
-  ctx.fillStyle = '#FB923C';
-  ctx.beginPath();
-  ctx.moveTo(-15, -28 + earOffset); ctx.lineTo(-6, -37 + earOffset); ctx.lineTo(-2, -26 + earOffset); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(15, -28 + earOffset); ctx.lineTo(6, -37 + earOffset); ctx.lineTo(2, -26 + earOffset); ctx.fill();
-  // Inner ears pink
-  ctx.fillStyle = '#FFB7C5';
-  ctx.beginPath();
-  ctx.moveTo(-13, -29 + earOffset); ctx.lineTo(-7, -34 + earOffset); ctx.lineTo(-4, -27 + earOffset); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(13, -29 + earOffset); ctx.lineTo(7, -34 + earOffset); ctx.lineTo(4, -27 + earOffset); ctx.fill();
-
-  // Forehead Tabby Stripes
-  ctx.fillStyle = '#E07A28';
-  ctx.fillRect(-2, -34 + earOffset, 4, 6);
-  ctx.fillRect(-7, -32 + earOffset, 3, 5);
-  ctx.fillRect(4, -32 + earOffset, 3, 5);
-
-  // Big Shiny Anime Eyes
-  ctx.fillStyle = '#2B2D42';
-  ctx.beginPath();
-  ctx.ellipse(-7, -20, 3.5, isJumping ? 5.2 : 4.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(7, -20, 3.5, isJumping ? 5.2 : 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eye Highlight Sparks (White dots)
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-8, -22, 1.6, 0, Math.PI * 2);
-  ctx.arc(6, -22, 1.6, 0, Math.PI * 2);
-  ctx.arc(-6, -18, 0.9, 0, Math.PI * 2);
-  ctx.arc(8, -18, 0.9, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Rosy Cheek Blush
-  ctx.fillStyle = 'rgba(255, 120, 150, 0.55)';
-  ctx.beginPath();
-  ctx.arc(-12, -14, 4, 0, Math.PI * 2);
-  ctx.arc(12, -14, 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Tiny Pink Heart Nose & Mouth
-  ctx.fillStyle = '#FF6584';
-  ctx.beginPath();
-  ctx.arc(0, -15, 1.8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#6C483F';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  if (isJumping) {
-    ctx.arc(0, -12, 3, 0, Math.PI);
-  } else {
-    ctx.arc(-2, -13, 2, 0, Math.PI);
-    ctx.arc(2, -13, 2, 0, Math.PI);
-  }
+  ctx.strokeStyle = '#FEF3C7';
+  ctx.lineWidth = 4;
   ctx.stroke();
-
-  // Cozy Lo-Fi Headphones accessory
-  ctx.strokeStyle = '#9E8FB2';
+  ctx.strokeStyle = '#F59E0B';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(0, -20, 20, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.moveTo(-7, 0);
+  ctx.lineTo(-9, -2);
+  ctx.moveTo(-12, -5);
+  ctx.lineTo(-13, -7.5);
   ctx.stroke();
-  ctx.fillStyle = '#FFCAD4';
+  ctx.restore();
+
+  // Cozy coral knit sweater body
+  ctx.fillStyle = '#FF7E6B';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.roundRect(-21, -26, 6, 12, 3);
-  ctx.roundRect(15, -26, 6, 12, 3);
+  ctx.roundRect(-14.5, 2, 29, 18.5, [9, 9, 10, 10]);
   ctx.fill();
-}
+  ctx.stroke();
 
-function drawCuteSpirit(ctx: CanvasRenderingContext2D, vy: number) {
-  const isJumping = vy < 0;
-
-  // Outer glowing aura - expands on jump
-  const auraRadius = isJumping ? 34 : 28;
-  const auraGrad = ctx.createRadialGradient(0, -5, 5, 0, -5, auraRadius);
-  auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-  auraGrad.addColorStop(1, 'rgba(216, 180, 254, 0)');
-  ctx.fillStyle = auraGrad;
+  // Knit sweater collar & subtle ribbing lines
+  ctx.fillStyle = '#FFFDF5';
   ctx.beginPath();
-  ctx.arc(0, -5, auraRadius, 0, Math.PI * 2);
+  ctx.roundRect(-8, 1.5, 16, 4.5, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(21, 24, 40, 0.22)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-8, 15);
+  ctx.lineTo(8, 15);
+  ctx.stroke();
+
+  // Cute sneakers / paws
+  ctx.fillStyle = '#FEF3C7';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(-7, 21, 5.4, 3.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(7, 21, 5.4, 3.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Pointy cat ears with pink inner triangle
+  [-10.5, 10.5].forEach((ex, i) => {
+    ctx.save();
+    ctx.translate(ex, -14);
+    ctx.rotate((i === 0 ? -1 : 1) * (0.12 - earTilt));
+    ctx.fillStyle = '#FEF3C7';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.moveTo(-5.5, 2);
+    ctx.lineTo(0, -10);
+    ctx.lineTo(5.5, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F9A8D4';
+    ctx.beginPath();
+    ctx.moveTo(-2.6, 0.5);
+    ctx.lineTo(0, -5.8);
+    ctx.lineTo(2.6, 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Plump cream cat head
+  ctx.fillStyle = '#FEF3C7';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.ellipse(0, -6.5, 16, 13.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Forehead ginger tabby stripes
+  ctx.fillStyle = '#F59E0B';
+  ctx.beginPath();
+  ctx.roundRect(-1.5, -18.5, 3, 5.5, 1.5);
+  ctx.roundRect(-5.8, -17.5, 2.5, 4.2, 1.2);
+  ctx.roundRect(3.3, -17.5, 2.5, 4.2, 1.2);
   ctx.fill();
 
-  // Stardust motes under ghost when jumping
-  if (isJumping) {
-    ctx.fillStyle = '#e9d5ff';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('⭐', -14, 28);
-    ctx.fillText('', 6, 26);
-  }
-
-  // Ghost Marshmallow Body
-  ctx.fillStyle = '#FFFDF9';
+  // Studio Headphones headband & navy-gold earcups
+  ctx.strokeStyle = '#2A304C';
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
-  ctx.arc(0, -14, 18, Math.PI, 0);
-  ctx.lineTo(18, 10);
-  const waveSpeed = isJumping ? 80 : 150;
-  const wave = Math.sin(Date.now() / waveSpeed) * (isJumping ? 5 : 3);
-  ctx.quadraticCurveTo(12, 20 + wave, 6, 12);
-  ctx.quadraticCurveTo(0, 22 - wave, -6, 12);
-  ctx.quadraticCurveTo(-12, 20 + wave, -18, 10);
+  ctx.arc(0, -7.5, 16.5, Math.PI * 1.12, Math.PI * 1.88);
+  ctx.stroke();
+  [-15.8, 15.8].forEach((hx) => {
+    ctx.fillStyle = '#2A304C';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(hx - 3.4, -11.5, 6.8, 10.5, 3.2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFBE2E';
+    ctx.beginPath();
+    ctx.arc(hx, -6.2, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Blush, sparkling eyes, tiny nose, ":3" smile & whiskers
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(-9, -3.5, 3.4, 2, 0, 0, Math.PI * 2);
+  ctx.ellipse(9, -3.5, 3.4, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  [-5.8, 5.8].forEach((ex) => {
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(ex, -6.8, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex - 0.9, -7.8, 1.05, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#F472B6';
+  ctx.beginPath();
+  ctx.moveTo(-2, -4.5);
+  ctx.lineTo(2, -4.5);
+  ctx.lineTo(0, -2.5);
   ctx.closePath();
   ctx.fill();
 
-  // Big sparkly eyes
-  ctx.fillStyle = '#3B2E56';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(-7, -15, 3.2, 0, Math.PI * 2);
-  ctx.arc(7, -15, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
+  ctx.arc(-2.1, -1.6, 2.1, 0, Math.PI * 0.9);
+  ctx.stroke();
   ctx.beginPath();
-  ctx.arc(-8, -17, 1.4, 0, Math.PI * 2);
-  ctx.arc(6, -17, 1.4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Soft cheeks
-  ctx.fillStyle = 'rgba(255, 175, 204, 0.7)';
-  ctx.beginPath();
-  ctx.arc(-11, -11, 4, 0, Math.PI * 2);
-  ctx.arc(11, -11, 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Adorable happy mouth
-  ctx.strokeStyle = '#5B4E76';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.arc(0, -11, isJumping ? 3.5 : 2.5, 0, Math.PI);
+  ctx.arc(2.1, -1.6, 2.1, Math.PI * 0.1, Math.PI);
   ctx.stroke();
 
-  // Detailed Boba Tea Cup in ghost hands - tilts when jumping
+  // Crisp whiskers
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(-11, -5.5);
+  ctx.lineTo(-15, -6.2);
+  ctx.moveTo(-11, -3.2);
+  ctx.lineTo(-15, -2.5);
+  ctx.moveTo(11, -5.5);
+  ctx.lineTo(15, -6.2);
+  ctx.moveTo(11, -3.2);
+  ctx.lineTo(15, -2.5);
+  ctx.stroke();
+}
+
+// 2. AUTUMN LO-FI FOX — Fluffy white-tipped tail, mustard windbreaker, sharp fox ears & sly cozy grin
+function drawCuteFox(ctx: CanvasRenderingContext2D, vy: number) {
+  const tailWag = Math.sin(Date.now() * 0.008) * 0.18 + Math.max(-0.25, Math.min(0.28, vy * 0.025));
+
+  // Big plush fox tail with cream tip
   ctx.save();
-  if (isJumping) ctx.rotate(-0.15);
-  ctx.fillStyle = '#A7F3D0';
+  ctx.translate(-11, 12);
+  ctx.rotate(-0.35 + tailWag);
+  ctx.fillStyle = '#EA580C';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.roundRect(-7, 0, 14, 14, 3);
+  ctx.ellipse(-8, 1, 12, 6.4, -0.2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#FDE68A';
-  ctx.fillRect(-7, 4, 14, 5);
-  ctx.fillStyle = '#374151';
+  ctx.stroke();
+  ctx.fillStyle = '#FFFDF5';
   ctx.beginPath();
-  ctx.arc(-3, 10, 1.5, 0, Math.PI * 2);
-  ctx.arc(2, 11, 1.5, 0, Math.PI * 2);
-  ctx.arc(0, 8, 1.5, 0, Math.PI * 2);
+  ctx.ellipse(-15, 2.5, 5.2, 4.2, -0.2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#F472B6';
+  ctx.stroke();
+  ctx.restore();
+
+  // Mustard windbreaker jacket body
+  ctx.fillStyle = '#FFBE2E';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-14.5, 2, 29, 18.5, [8, 8, 9, 9]);
+  ctx.fill();
+  ctx.stroke();
+
+  // Fluffy cream jacket collar + vinyl pin
+  ctx.fillStyle = '#FFFDF5';
+  ctx.beginPath();
+  ctx.roundRect(-11, 0.5, 22, 6, 3.5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#2A304C';
+  ctx.beginPath();
+  ctx.arc(7, 11, 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FF7E6B';
+  ctx.beginPath();
+  ctx.arc(7, 11, 1.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Dark fox boots
+  ctx.fillStyle = '#1E293B';
+  ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(1, 0); ctx.lineTo(4, -6);
+  ctx.ellipse(-7, 21, 5.5, 3.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(7, 21, 5.5, 3.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Tall sharp fox ears with dark tips
+  [-11, 11].forEach((ex, i) => {
+    ctx.fillStyle = '#EA580C';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.moveTo(ex - 5.5, -11);
+    ctx.lineTo(ex + (i === 0 ? -4 : 4), -25);
+    ctx.lineTo(ex + 5.5, -13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Dark ear tip
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.moveTo(ex + (i === 0 ? -4 : 4), -25);
+    ctx.lineTo(ex + (i === 0 ? -5 : 1), -19.5);
+    ctx.lineTo(ex + (i === 0 ? -0.5 : 5), -20);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cream inner fur
+    ctx.fillStyle = '#FEF3C7';
+    ctx.beginPath();
+    ctx.moveTo(ex - 2.2, -13);
+    ctx.lineTo(ex + (i === 0 ? -1.8 : 1.8), -19);
+    ctx.lineTo(ex + 2.2, -13.5);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  // Fox head
+  ctx.fillStyle = '#F97316';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.ellipse(0, -6.5, 16.5, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Swept white fox cheeks
+  ctx.fillStyle = '#FFFDF5';
+  ctx.beginPath();
+  ctx.moveTo(-16, -5);
+  ctx.quadraticCurveTo(-8, -7, 0, -2);
+  ctx.quadraticCurveTo(8, -7, 16, -5);
+  ctx.quadraticCurveTo(13, 5, 0, 6);
+  ctx.quadraticCurveTo(-13, 5, -16, -5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sly sparkling eyes + dark button nose + smirk
+  [-6, 6].forEach((ex) => {
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(ex, -7.2, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex - 0.8, -8.2, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.ellipse(0, -3.2, 2.6, 1.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, -1.8, 3.8, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+}
+
+// 3. ZEN PANDA — Sky-blue oversized sweatshirt, classic eye patches, blushing cheeks & swaying bamboo sprig
+function drawCutePanda(ctx: CanvasRenderingContext2D, vy: number) {
+  const sprigSway = Math.sin(Date.now() * 0.006) * 0.12 + Math.max(-0.15, Math.min(0.15, vy * 0.015));
+
+  // Sky-blue cozy sweatshirt
+  ctx.fillStyle = '#38BDF8';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-15.5, 2, 31, 18.5, [10, 10, 10, 10]);
+  ctx.fill();
+  ctx.stroke();
+
+  // White cloud emblem on sweatshirt
+  ctx.fillStyle = '#FFFDF5';
+  ctx.beginPath();
+  ctx.arc(-3, 12, 3.5, 0, Math.PI * 2);
+  ctx.arc(1.5, 11, 4.2, 0, Math.PI * 2);
+  ctx.arc(5.5, 12.2, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cute round black panda paws
+  ctx.fillStyle = '#1E293B';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(-7.5, 21, 5.6, 3.4, 0, 0, Math.PI * 2);
+  ctx.ellipse(7.5, 21, 5.6, 3.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Iconic round black panda ears
+  [-12.5, 12.5].forEach((ex) => {
+    ctx.fillStyle = '#1E293B';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.arc(ex, -16.5, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Round snow-white panda head
+  ctx.fillStyle = '#FFFDF5';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.ellipse(0, -6.5, 16.8, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Soft tilted black panda eye patches
+  ctx.fillStyle = '#1E293B';
+  ctx.beginPath();
+  ctx.ellipse(-6.8, -6.8, 5.4, 4.4, -0.28, 0, Math.PI * 2);
+  ctx.ellipse(6.8, -6.8, 5.4, 4.4, 0.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Bright expressive eyes inside patches
+  [-6.4, 6.4].forEach((ex) => {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex, -7.2, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.arc(ex + 0.6, -6.4, 0.85, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Rosy cheeks + button nose + happy mouth
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(-10.5, -2.5, 3.4, 2, 0, 0, Math.PI * 2);
+  ctx.ellipse(10.5, -2.5, 3.4, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.ellipse(0, -3.5, 2.8, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cute swaying bamboo sprig in mouth
+  ctx.save();
+  ctx.translate(4, -1.5);
+  ctx.rotate(0.25 + sprigSway);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 4.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(13, 3);
+  ctx.stroke();
+  ctx.strokeStyle = '#34D399';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.fillStyle = '#34D399';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(11, -1.2, 4.5, 2.2, -0.5, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
   ctx.restore();
 }
 
-function drawCuteChibi(ctx: CanvasRenderingContext2D, vy: number) {
-  const isJumping = vy < 0;
+// 4. NIGHT SCHOLAR OWL — Flapping feathered wings, golden spectacles, cozy beret & speckled cream belly
+function drawCuteOwl(ctx: CanvasRenderingContext2D, vy: number) {
+  const wingFlap = Math.max(-0.55, Math.min(0.5, vy * 0.045));
 
-  // Jump sparkles under shoes
-  if (isJumping) {
-    ctx.fillStyle = '#FFCAD4';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('', -12, 28);
-    ctx.fillText('', 4, 28);
-  }
-
-  // Bear Hoodie Body
-  ctx.fillStyle = '#B8A5D6';
-  ctx.beginPath();
-  ctx.roundRect(-17, -5, 34, 28, 10);
-  ctx.fill();
-
-  // Front Hoodie Pocket
-  ctx.fillStyle = '#A28EC3';
-  ctx.beginPath();
-  ctx.roundRect(-10, 8, 20, 10, 4);
-  ctx.fill();
-  ctx.fillStyle = '#FFCAD4';
-  ctx.font = '10px sans-serif';
-  ctx.fillText('', -4, 16);
-
-  // Jump hands raised!
-  if (isJumping) {
-    ctx.fillStyle = '#FFE5D9';
+  // Animated feathered wings
+  [-1, 1].forEach((dir) => {
+    ctx.save();
+    ctx.translate(dir * 14, 2);
+    ctx.rotate(dir * (0.35 + wingFlap));
+    ctx.fillStyle = '#6D4C41';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
     ctx.beginPath();
-    ctx.arc(-18, -2, 4.5, 0, Math.PI * 2);
-    ctx.arc(18, -2, 4.5, 0, Math.PI * 2);
+    ctx.ellipse(dir * 4, 3, 5.5, 10.5, dir * -0.25, 0, Math.PI * 2);
     ctx.fill();
-  }
+    ctx.stroke();
+    ctx.restore();
+  });
 
-  // Chibi Head
-  ctx.fillStyle = '#FFE5D9';
+  // Golden little talons
+  ctx.fillStyle = '#FFBE2E';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(0, -16, 17, 0, Math.PI * 2);
+  ctx.ellipse(-6.5, 21, 5, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(6.5, 21, 5, 3, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  // Bear Hood frame
-  ctx.fillStyle = '#B8A5D6';
-  ctx.beginPath();
-  ctx.arc(0, -18, 19, Math.PI * 0.8, Math.PI * 2.2);
-  ctx.fill();
-
-  // Bear Ears on Hood - bounce on jump
-  const earY = isJumping ? -34 : -31;
-  ctx.beginPath();
-  ctx.arc(-15, earY, 7, 0, Math.PI * 2);
-  ctx.arc(15, earY, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFCAD4';
-  ctx.beginPath();
-  ctx.arc(-15, earY, 4, 0, Math.PI * 2);
-  ctx.arc(15, earY, 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Headphones
-  ctx.strokeStyle = '#2B2D42';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.arc(0, -18, 20, Math.PI * 1.15, Math.PI * 1.85);
   ctx.stroke();
 
-  ctx.fillStyle = '#E29587';
+  // Plump cocoa owl body
+  ctx.fillStyle = '#8D6E63';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(-22, -24, 6, 14, 3);
-  ctx.roundRect(16, -24, 6, 14, 3);
+  ctx.ellipse(0, 1.5, 16.2, 19, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#FFCAD4';
-  ctx.beginPath();
-  ctx.arc(-19, -17, 1.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.stroke();
 
-  // Eyes
-  ctx.fillStyle = '#3D2838';
+  // Cream belly with tiny feather chevrons
+  ctx.fillStyle = '#FEF3C7';
   ctx.beginPath();
-  ctx.ellipse(-6, -17, 3.2, 4.2, 0, 0, Math.PI * 2);
-  ctx.ellipse(6, -17, 3.2, 4.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 8, 11.2, 11, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-7, -19, 1.5, 0, Math.PI * 2);
-  ctx.arc(5, -19, 1.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.strokeStyle = '#A1887F';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  [-5, 0, 5].forEach((fx) => {
+    ctx.beginPath();
+    ctx.arc(fx, 6.5, 2.2, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+  });
+  [-2.5, 2.5].forEach((fx) => {
+    ctx.beginPath();
+    ctx.arc(fx, 11.5, 2.2, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+  });
 
-  // Cheeks
-  ctx.fillStyle = 'rgba(255, 140, 160, 0.6)';
-  ctx.beginPath();
-  ctx.arc(-10, -12, 3.5, 0, Math.PI * 2);
-  ctx.arc(10, -12, 3.5, 0, Math.PI * 2);
-  ctx.fill();
+  // Ear feather tufts
+  [-11, 11].forEach((tx, i) => {
+    ctx.fillStyle = '#6D4C41';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(tx - 3, -14);
+    ctx.lineTo(tx + (i === 0 ? -5 : 5), -22);
+    ctx.lineTo(tx + 3, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
 
-  // Smile
-  ctx.strokeStyle = '#5A3D4C';
-  ctx.lineWidth = 1.2;
+  // Large bright cream facial discs + golden scholar spectacles
+  [-6.2, 6.2].forEach((gx) => {
+    ctx.fillStyle = '#FFFDF5';
+    ctx.strokeStyle = '#FFBE2E';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(gx, -7, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Big wise eyes
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(gx, -7, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(gx - 1, -8.2, 1.15, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Spectacle bridge + golden diamond beak
+  ctx.strokeStyle = '#FFBE2E';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.arc(0, -12, isJumping ? 3.5 : 2.5, 0, Math.PI);
+  ctx.moveTo(-0.5, -7);
+  ctx.lineTo(0.5, -7);
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFBE2E';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(-3.4, -3);
+  ctx.lineTo(3.4, -3);
+  ctx.lineTo(0, 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Stylish emerald scholar beret tilted on head
+  ctx.fillStyle = '#34D399';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(2, -18.5, 11.5, 4.8, 0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(4, -23);
+  ctx.lineTo(6, -26);
   ctx.stroke();
 }
+
+// 5. MATCHA TEA SPIRIT — Studio Ghibli-style floating cyan-mint wisp, golden teacup hat with rising steam & floating leaves
+function drawCuteSpirit(ctx: CanvasRenderingContext2D, vy: number) {
+  const t = Date.now() * 0.005;
+  const wave = Math.sin(t) * 2.5;
+  const tailLag = Math.max(-4, Math.min(6, vy * 0.35));
+
+  // Soft outer luminous aura
+  ctx.fillStyle = 'rgba(125, 211, 252, 0.22)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flowing wavy ghost-wisp body with thick crisp contour
+  ctx.fillStyle = '#A7F3D0';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-16, 4);
+  ctx.bezierCurveTo(-17, -14, -9, -19, 0, -19);
+  ctx.bezierCurveTo(9, -19, 17, -14, 16, 4);
+  ctx.quadraticCurveTo(16, 15, 10, 19 + tailLag * 0.5);
+  ctx.quadraticCurveTo(5, 15 + wave, 0, 21 + tailLag);
+  ctx.quadraticCurveTo(-5, 15 - wave, -10, 19 + tailLag * 0.5);
+  ctx.quadraticCurveTo(-16, 15, -16, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner soft pastel cyan core highlight
+  ctx.fillStyle = '#ECFEFF';
+  ctx.beginPath();
+  ctx.ellipse(0, -3, 11, 11.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cute tiny floating arms
+  ctx.fillStyle = '#A7F3D0';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.ellipse(-16, 2 + wave * 0.4, 4.5, 3, -0.3, 0, Math.PI * 2);
+  ctx.ellipse(16, 2 - wave * 0.4, 4.5, 3, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Gentle happy eyes + rosy blush + tiny serene smile
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(-8.5, -2, 3.2, 1.8, 0, 0, Math.PI * 2);
+  ctx.ellipse(8.5, -2, 3.2, 1.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  [-5.5, 5.5].forEach((ex) => {
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(ex, -5.5, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex - 0.8, -6.5, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, -2.5, 2.8, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  // Tiny golden teacup balanced on head + animated steam
+  ctx.fillStyle = '#FFBE2E';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-7, -25, 14, 8.5, [2, 2, 5, 5]);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(7, -21, 3, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#FFFDF5';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-2.5, -27);
+  ctx.quadraticCurveTo(-4 + Math.sin(t * 1.4) * 2, -31, -2, -34);
+  ctx.moveTo(2.5, -27);
+  ctx.quadraticCurveTo(4 + Math.cos(t * 1.4) * 2, -31, 2, -34);
+  ctx.stroke();
+}
+
+// 6. LO-FI CHIBI GIRL — Flowing lavender bob hair, cat-ear neon headphones, cozy navy cardigan & bow
+function drawCuteChibi(ctx: CanvasRenderingContext2D, vy: number) {
+  const hairBounce = Math.max(-3, Math.min(4, vy * 0.25));
+
+  // Back flowing lavender hair silhouette
+  ctx.fillStyle = '#9333EA';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-17, -14, 34, 24 + hairBounce * 0.5, [15, 15, 10, 10]);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cozy navy cardigan & cream shirt with golden ribbon bow
+  ctx.fillStyle = '#2A304C';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  ctx.roundRect(-13, 3, 26, 17, [7, 7, 8, 8]);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFDF5';
+  ctx.beginPath();
+  ctx.moveTo(-5, 3);
+  ctx.lineTo(0, 11);
+  ctx.lineTo(5, 3);
+  ctx.closePath();
+  ctx.fill();
+
+  // Coral bow tie
+  ctx.fillStyle = '#FF7E6B';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.lineTo(-5, 5.5);
+  ctx.lineTo(-5, 10.5);
+  ctx.closePath();
+  ctx.moveTo(0, 8);
+  ctx.lineTo(5, 5.5);
+  ctx.lineTo(5, 10.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Cute boots
+  ctx.fillStyle = '#FF7E6B';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(-6, 21, 4.8, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(6, 21, 4.8, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Chibi face
+  ctx.fillStyle = '#FFE4D6';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  ctx.ellipse(0, -6.5, 13.5, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Front lavender anime bangs + side locks
+  ctx.fillStyle = '#C084FC';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-14, -8);
+  ctx.quadraticCurveTo(-14, -20, 0, -20);
+  ctx.quadraticCurveTo(14, -20, 14, -8);
+  ctx.lineTo(9, -11);
+  ctx.lineTo(5, -7.5);
+  ctx.lineTo(1, -11.5);
+  ctx.lineTo(-4, -7.5);
+  ctx.lineTo(-9, -11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Big glossy anime eyes with dual catchlights + rosy cheeks
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(-8, -3, 2.8, 1.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(8, -3, 2.8, 1.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  [-5.2, 5.2].forEach((ex) => {
+    ctx.fillStyle = '#2A304C';
+    ctx.beginPath();
+    ctx.ellipse(ex, -5.8, 2.8, 3.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#C084FC';
+    ctx.beginPath();
+    ctx.arc(ex, -4.6, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex - 0.9, -7.2, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Happy smile
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, -2.5, 2.4, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  // Cat-ear neon headphones on top!
+  ctx.strokeStyle = '#FF7E6B';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, -7.5, 16, Math.PI * 1.08, Math.PI * 1.92);
+  ctx.stroke();
+  [-9.5, 9.5].forEach((cx) => {
+    ctx.fillStyle = '#FF7E6B';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, -20);
+    ctx.lineTo(cx, -27.5);
+    ctx.lineTo(cx + 4, -20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFBE2E';
+    ctx.beginPath();
+    ctx.arc(cx, -22.5, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  [-15.2, 15.2].forEach((hx) => {
+    ctx.fillStyle = '#FF7E6B';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(hx - 3.2, -10.5, 6.4, 9.5, 3);
+    ctx.fill();
+    ctx.stroke();
+  });
+}
+
 
 const CHAR_INK = '#151828';
 
@@ -1165,325 +1607,6 @@ function drawCuteCapybara(ctx: CanvasRenderingContext2D, vy: number) {
   ctx.arc(17, -19 + b1, 2.8, 0, Math.PI * 2);
   ctx.arc(-18, -14 - b1, 2.1, 0, Math.PI * 2);
   ctx.stroke();
-}
-
-function drawCuteFox(ctx: CanvasRenderingContext2D, vy: number) {
-  const isJumping = vy < 0;
-
-  // Jump leaf particles under feet
-  if (isJumping) {
-    ctx.fillStyle = '#f97316';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('', -12, 28);
-    ctx.fillText('', 4, 28);
-  }
-
-  // Fluffy Fox Tail with creamy white tip
-  ctx.save();
-  ctx.translate(-16, 8);
-  const tailAngle = Math.sin(Date.now() / (isJumping ? 80 : 180)) * (isJumping ? 0.45 : 0.25) + (isJumping ? -0.3 : 0.2);
-  ctx.rotate(tailAngle);
-  ctx.fillStyle = '#EA580C';
-  ctx.beginPath();
-  ctx.ellipse(-10, -10, 9, 20, -0.4, 0, Math.PI * 2);
-  ctx.fill();
-  // Creamy white tip
-  ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath();
-  ctx.arc(-14, -24, 6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Body in cozy scarf & jacket
-  ctx.fillStyle = '#F97316';
-  ctx.beginPath();
-  ctx.roundRect(-17, -5, 34, 28, 12);
-  ctx.fill();
-
-  // Cozy Scarf around neck
-  ctx.fillStyle = '#FEF08A';
-  ctx.beginPath();
-  ctx.roundRect(-14, -8, 28, 8, 4);
-  ctx.fill();
-  ctx.fillStyle = '#EA580C';
-  ctx.fillRect(-6, -4, 5, 12); // scarf tail
-
-  // White belly fur patch
-  ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath();
-  ctx.ellipse(0, 10, 8, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Paws
-  const pawY = isJumping ? 23 : 20;
-  ctx.fillStyle = '#1E293B'; // dark fox paws
-  ctx.beginPath();
-  ctx.arc(-11, pawY, 5, 0, Math.PI * 2);
-  ctx.arc(11, pawY, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Fox Head
-  ctx.fillStyle = '#F97316';
-  ctx.beginPath();
-  ctx.arc(0, -18, 18, 0, Math.PI * 2);
-  ctx.fill();
-
-  // White Cheeks
-  ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath();
-  ctx.ellipse(-8, -13, 7, 6, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(8, -13, 7, 6, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Pointy Ears with black tips & pink inner
-  const earOffset = isJumping ? -3 : 0;
-  // Left ear
-  ctx.fillStyle = '#F97316';
-  ctx.beginPath();
-  ctx.moveTo(-16, -28 + earOffset); ctx.lineTo(-8, -38 + earOffset); ctx.lineTo(-3, -26 + earOffset); ctx.fill();
-  ctx.fillStyle = '#1E293B'; // Black tip
-  ctx.beginPath();
-  ctx.moveTo(-16, -28 + earOffset); ctx.lineTo(-8, -38 + earOffset); ctx.lineTo(-12, -31 + earOffset); ctx.fill();
-  ctx.fillStyle = '#FFB7C5';
-  ctx.beginPath();
-  ctx.moveTo(-14, -29 + earOffset); ctx.lineTo(-9, -35 + earOffset); ctx.lineTo(-5, -27 + earOffset); ctx.fill();
-
-  // Right ear
-  ctx.fillStyle = '#F97316';
-  ctx.beginPath();
-  ctx.moveTo(16, -28 + earOffset); ctx.lineTo(8, -38 + earOffset); ctx.lineTo(3, -26 + earOffset); ctx.fill();
-  ctx.fillStyle = '#1E293B'; // Black tip
-  ctx.beginPath();
-  ctx.moveTo(16, -28 + earOffset); ctx.lineTo(8, -38 + earOffset); ctx.lineTo(12, -31 + earOffset); ctx.fill();
-  ctx.fillStyle = '#FFB7C5';
-  ctx.beginPath();
-  ctx.moveTo(13, -29 + earOffset); ctx.lineTo(9, -35 + earOffset); ctx.lineTo(5, -27 + earOffset); ctx.fill();
-
-  // Kitsune mask on side of head
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.ellipse(14, -24, 6, 8, 0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#EF4444';
-  ctx.beginPath();
-  ctx.arc(13, -26, 1.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eyes
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.ellipse(-7, -20, 3.5, isJumping ? 5.2 : 4.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(7, -20, 3.5, isJumping ? 5.2 : 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-8, -22, 1.6, 0, Math.PI * 2);
-  ctx.arc(6, -22, 1.6, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Cheeks & Cute Black Nose
-  ctx.fillStyle = 'rgba(244, 114, 182, 0.6)';
-  ctx.beginPath();
-  ctx.arc(-11, -14, 3.5, 0, Math.PI * 2);
-  ctx.arc(11, -14, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.arc(0, -15, 2, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawCutePanda(ctx: CanvasRenderingContext2D, vy: number) {
-  const isJumping = vy < 0;
-
-  // Jump bamboo sparkles
-  if (isJumping) {
-    ctx.fillStyle = '#34d399';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('', -12, 28);
-    ctx.fillText('⭐', 4, 28);
-  }
-
-  // Tail
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.arc(-15, 12, 6, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Oversized Sky-Blue Hoodie Body
-  ctx.fillStyle = '#38BDF8';
-  ctx.beginPath();
-  ctx.roundRect(-17, -5, 34, 28, 12);
-  ctx.fill();
-
-  // Front Hoodie Pocket
-  ctx.fillStyle = '#0284C7';
-  ctx.beginPath();
-  ctx.roundRect(-10, 8, 20, 10, 4);
-  ctx.fill();
-  ctx.fillStyle = '#34D399';
-  ctx.font = '9px sans-serif';
-  ctx.fillText('', -4, 16);
-
-  // Hoodie Drawstrings
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(-5, -4); ctx.lineTo(-5, 6);
-  ctx.moveTo(5, -4); ctx.lineTo(5, 6);
-  ctx.stroke();
-
-  // White Panda Paws
-  const pawY = isJumping ? 23 : 20;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-11, pawY, 5, 0, Math.PI * 2);
-  ctx.arc(11, pawY, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Panda Head
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(0, -18, 18, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Black Panda Ears
-  const earY = isJumping ? -34 : -31;
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.arc(-14, earY, 6.5, 0, Math.PI * 2);
-  ctx.arc(14, earY, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Black Eye Patches
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.ellipse(-7, -19, 5.5, 7, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(7, -19, 5.5, 7, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Cute Shiny Eyes inside patches
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.ellipse(-7, -19, 2.8, 3.8, 0, 0, Math.PI * 2);
-  ctx.ellipse(7, -19, 2.8, 3.8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.arc(-6.5, -19, 1.8, 0, Math.PI * 2);
-  ctx.arc(7.5, -19, 1.8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-7.5, -20.5, 1.0, 0, Math.PI * 2);
-  ctx.arc(6.5, -20.5, 1.0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Cheeks & Cute Nose
-  ctx.fillStyle = 'rgba(255, 182, 193, 0.7)';
-  ctx.beginPath();
-  ctx.arc(-12, -13, 3.5, 0, Math.PI * 2);
-  ctx.arc(12, -13, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.arc(0, -14.5, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawCuteOwl(ctx: CanvasRenderingContext2D, vy: number) {
-  const isJumping = vy < 0;
-
-  // Jump moon sparkles
-  if (isJumping) {
-    ctx.fillStyle = '#fef08a';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('', -12, 28);
-    ctx.fillText('', 4, 28);
-  }
-
-  // Fluffy Wings on sides - flap outwards on jump!
-  const wingAngle = isJumping ? 0.6 : 0.15 + Math.sin(Date.now() / 150) * 0.1;
-  // Left Wing
-  ctx.save();
-  ctx.translate(-14, -2);
-  ctx.rotate(-wingAngle);
-  ctx.fillStyle = '#6EE7B7';
-  ctx.beginPath();
-  ctx.ellipse(-8, 6, 7, 15, -0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Right Wing
-  ctx.save();
-  ctx.translate(14, -2);
-  ctx.rotate(wingAngle);
-  ctx.fillStyle = '#6EE7B7';
-  ctx.beginPath();
-  ctx.ellipse(8, 6, 7, 15, 0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Round Owl Body
-  ctx.fillStyle = '#A7F3D0';
-  ctx.beginPath();
-  ctx.roundRect(-16, -10, 32, 33, 14);
-  ctx.fill();
-
-  // Feathery Belly Pattern
-  ctx.fillStyle = '#ECFDF5';
-  ctx.beginPath();
-  ctx.ellipse(0, 5, 11, 13, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#34D399';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(-4, 2, 3, 0, Math.PI);
-  ctx.arc(4, 2, 3, 0, Math.PI);
-  ctx.arc(0, 8, 3, 0, Math.PI);
-  ctx.stroke();
-
-  // Cozy Scarf around neck
-  ctx.fillStyle = '#C084FC';
-  ctx.beginPath();
-  ctx.roundRect(-13, -12, 26, 7, 3);
-  ctx.fill();
-
-  // Owl Head Tufts (Ear feathers)
-  const tuftOffset = isJumping ? -3 : 0;
-  ctx.fillStyle = '#6EE7B7';
-  ctx.beginPath();
-  ctx.moveTo(-14, -22 + tuftOffset); ctx.lineTo(-8, -32 + tuftOffset); ctx.lineTo(-4, -22 + tuftOffset); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(14, -22 + tuftOffset); ctx.lineTo(8, -32 + tuftOffset); ctx.lineTo(4, -22 + tuftOffset); ctx.fill();
-
-  // Big Expressive Owl Eyes
-  ctx.fillStyle = '#FEF08A';
-  ctx.beginPath();
-  ctx.arc(-7, -20, 7.5, 0, Math.PI * 2);
-  ctx.arc(7, -20, 7.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1E293B';
-  ctx.beginPath();
-  ctx.arc(-7, -20, 4.2, 0, Math.PI * 2);
-  ctx.arc(7, -20, 4.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(-8, -22, 1.8, 0, Math.PI * 2);
-  ctx.arc(6, -22, 1.8, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Beak
-  ctx.fillStyle = '#F59E0B';
-  ctx.beginPath();
-  ctx.moveTo(0, -18); ctx.lineTo(-3, -13); ctx.lineTo(3, -13); ctx.closePath();
-  ctx.fill();
-
-  // Tiny Star accessory on top of head
-  ctx.fillStyle = '#FDE047';
-  ctx.font = '10px sans-serif';
-  ctx.fillText('⭐', -5, -30 + tuftOffset);
 }
 
 const CHARACTER_GLOW: Record<CharacterId, string> = {
